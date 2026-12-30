@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vercel/
+.env*
+tsconfig.tsbuildinfo
+/Thursday Music.apk
+/public/downloads/Thursday Music.apk
+/public/downloads/thursday-music.apk
+/ss/

@@ -1,0 +1,9 @@
+node_modules
+dist
+Thursday Music.apk
+public/downloads/Thursday Music.apk
+public/downloads/thursday-music.apk
+ss
+.env.local
+.git
+tsconfig.tsbuildinfo

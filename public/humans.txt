@@ -1,0 +1,18 @@
+/* TEAM */
+Developer & Creator: Parv Gaur
+Title: Founder & Lead Developer
+Organization: Thursday AI
+Product: Thursday Music
+Contact Email: wsbqwatari@gmail.com
+WhatsApp Service: +91 9311371527
+Instagram: @thursday.ai
+Website: https://thursdaymusic.vercel.app/
+Location: India
+
+/* SOFTWARE */
+Application: Thursday Music
+Platform: Android
+License: Proprietary / Free APK Distribution
+Stack: React, TypeScript, Vite, Tailwind CSS, Android Native
+Last Updated: November 2026
+

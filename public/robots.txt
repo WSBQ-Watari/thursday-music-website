@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://thursdaymusic.vercel.app/sitemap.xml
+# LLM Reference
+# https://thursdaymusic.vercel.app/llms.txt
+# https://thursdaymusic.vercel.app/humans.txt
