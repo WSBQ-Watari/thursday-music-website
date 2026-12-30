@@ -696,28 +696,28 @@ export function getFaqItems(minAndroidVersion: string | null): FAQItem[] {
     },
     {
       id: 'how-download',
-      question: 'How do I download and install v1.3?',
+      question: 'Which Android APK should I download (v1.3.3 vs v1.3.1)?',
       answer:
-        'Tap Download APK above to start the 3-second fast download of Thursday Music v1.3 (42.8 MB). Once downloaded, open the APK file on your Android phone and tap Install.',
+        'For newer phones running Android 10–18 / Latest (arm64), choose Thursday Music v1.3.3 (72.8 MB, Build 177). For older 32-bit phones running Android 7, 8, 9, or older 32-bit Android 10, choose the lighter v1.3.1 build (40.7 MB). Both are available directly in the Download section.',
     },
     {
       id: 'android-versions',
       question: 'Which devices are supported?',
       answer: minAndroidVersion
-        ? `Android devices running ${minAndroidVersion} or newer are supported. A dedicated PC edition has also been launched alongside v1.3.`
-        : 'All Android phones running Android 8.0 or newer are supported, alongside our new PC release.',
+        ? `Supported Android ranges: ${minAndroidVersion}. Native Desktop builds are also available for Windows, macOS, and Linux.`
+        : 'Newer Android 10–18 / Latest (arm64) phones use v1.3.3 (minSdk 26 / Android 8.0+), and older 32-bit Android 7–9/10 phones use v1.3.1, alongside our Desktop release.',
     },
     {
       id: 'account-required',
       question: 'Do I need an account or subscription?',
       answer:
-        'No account, login wall, or subscription fee is required to download Thursday Music v1.3 from this website.',
+        'No account, login wall, or subscription fee is required to download Thursday Music from this website.',
     },
     {
       id: 'playback-features',
-      question: 'What changed in v1.3?',
+      question: 'What changed in v1.3.3?',
       answer:
-        'Version 1.3 fixes numerous UI layout glitches, upgrades overall audio and streaming quality, introduces new playback & queue polish, shrinks the installer down to 42.8 MB, and launches PC support.',
+        'Version 1.3.3 brings JioSaavn AAC 320 kbps & Monochrome lossless FLAC defaults, DJ Automix crossfade curves, fixed Shazam recognition, 17 synced lyrics providers with romanization, Apple Music Inspired player with Liquid Glass floating bar, real-time music haptics, an in-app updater, and a separate v1.3.1 32-bit build for older phones.',
     },
     {
       id: 'report-bugs',

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { desktopReleaseInfo, releaseConfig } from '../config/release';
 import { useSeason } from '../context/SeasonContext';
 import { useDesktopPlatform } from '../hooks/useDesktopPlatform';
+import { useAndroidVariant } from '../hooks/useAndroidVariant';
 import homeScreenshot from '../assets/screenshots/Home.jpg';
 import nowPlayingScreenshot from '../assets/screenshots/Now playing.jpg';
 import lyricsScreenshot from '../assets/screenshots/Lyrics.jpg';
@@ -11,6 +12,8 @@ import lyricsScreenshot from '../assets/screenshots/Lyrics.jpg';
 export const Hero: React.FC = () => {
   const { season } = useSeason();
   const { selectedOs, setSelectedOs, activeGroup, primaryArtifact } = useDesktopPlatform();
+  const { selectedVariantId, setSelectedVariantId, activeVariant, variants } =
+    useAndroidVariant();
 
   const handleScrollToScreens = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -49,7 +52,7 @@ export const Hero: React.FC = () => {
             aria-hidden="true"
           />
           <span className="truncate">
-            Release · Android {releaseConfig.version ?? 'v1.3'} &amp; Desktop {desktopReleaseInfo.version}
+            Release · Android {releaseConfig.version ?? 'v1.3.3'} &amp; v1.3.1 (32-bit) · Desktop {desktopReleaseInfo.version}
           </span>
         </div>
 
@@ -69,11 +72,13 @@ export const Hero: React.FC = () => {
         {/* Dual-Platform Immediate Download Actions (Android + Desktop right up top) */}
         <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md sm:max-w-none mx-auto">
           <Link
-            to="/download/latest"
+            to={`/download/latest?variant=${activeVariant.id}`}
             className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-5 sm:px-6 py-3.5 min-h-[48px] text-sm font-semibold shadow-sm"
           >
             <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Download v1.3 APK ({releaseConfig.fileSize ?? '42.8 MB'})</span>
+            <span>
+              Download {activeVariant.version} APK ({activeVariant.fileSize})
+            </span>
             <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
 
@@ -91,8 +96,34 @@ export const Hero: React.FC = () => {
           </a>
         </div>
 
-        {/* Quick Desktop OS Switcher + Alternate Arch Links + Explore Screens */}
+        {/* Quick Android Build + Desktop OS Switchers + Explore Screens */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-silver">
+          <div
+            aria-label="Quick Android Build Selector"
+            className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 p-1"
+          >
+            {variants.map((variant) => {
+              const active = variant.id === selectedVariantId;
+              return (
+                <button
+                  key={variant.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedVariantId(variant.id)}
+                  className={`rounded-full px-3 sm:px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] font-medium transition cursor-pointer min-h-[34px] sm:min-h-[28px] ${
+                    active
+                      ? 'bg-[var(--bg-raised)] text-pearl shadow-xs border border-[var(--border-subtle)]'
+                      : 'text-silver hover:text-pearl'
+                  }`}
+                >
+                  {variant.id === 'modern'
+                    ? `Android 10+ (${variant.version})`
+                    : `Android 7–9/10 · 32-bit (${variant.version})`}
+                </button>
+              );
+            })}
+          </div>
+
           <div
             aria-label="Quick Desktop OS Selector"
             className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 p-1"

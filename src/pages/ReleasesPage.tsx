@@ -14,10 +14,6 @@ export const ReleasesPage: React.FC = () => {
   const githubRepoUrl = releaseConfig.githubRepo
     ? `https://github.com/${releaseConfig.githubRepo}`
     : null;
-  const githubReleaseTagUrl =
-    githubRepoUrl && release.version
-      ? `${githubRepoUrl}/releases/tag/${release.version}`
-      : githubRepoUrl;
 
   return (
     <main id="main-content" className="pt-8 sm:pt-12 pb-16 sm:pb-24">
@@ -39,7 +35,7 @@ export const ReleasesPage: React.FC = () => {
               Releases
             </h1>
             <p className="mt-2 text-sm text-silver">
-              Official Thursday Music Android builds, Desktop downloads, and SHA-256 checksums.
+              Official Thursday Music Android builds (arm64 &amp; 32-bit legacy), Desktop downloads, and SHA-256 checksums.
             </p>
           </div>
 
@@ -95,81 +91,151 @@ export const ReleasesPage: React.FC = () => {
               </p>
             </div>
           ) : (
-            release.history.map((item) => (
-              <article
-                key={item.version}
-                className="neu-raised rounded-3xl p-6 sm:p-7 space-y-4 text-left"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <h2 className="font-mono text-lg font-semibold text-pearl">
-                      Android {item.version}
-                    </h2>
-                    {item.versionCode !== null && item.versionCode !== undefined && (
-                      <span className="neu-inset rounded-full px-2.5 py-0.5 font-mono text-[10px] text-silver">
-                        Code {item.versionCode}
-                      </span>
-                    )}
-                    {item.isLatest && (
-                      <span className="neu-inset rounded-full px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#5EEAD4]">
-                        Latest
-                      </span>
-                    )}
+            release.history.map((item) => {
+              const itemGithubUrl =
+                item.releasePageUrl && item.releasePageUrl.startsWith('https://')
+                  ? item.releasePageUrl
+                  : githubRepoUrl
+                    ? `${githubRepoUrl}/releases/tag/${item.version}`
+                    : null;
+              const itemSha256 = item.sha256 ?? (item.isLatest ? release.sha256 : null);
+
+              return (
+                <article
+                  key={item.version}
+                  className="neu-raised rounded-3xl p-6 sm:p-7 space-y-4 text-left"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h2 className="font-mono text-lg font-semibold text-pearl">
+                        Android {item.version}
+                      </h2>
+                      {item.versionCode !== null && item.versionCode !== undefined && (
+                        <span className="neu-inset rounded-full px-2.5 py-0.5 font-mono text-[10px] text-silver">
+                          Code {item.versionCode}
+                        </span>
+                      )}
+                      {item.isLatest ? (
+                        <span className="neu-inset rounded-full px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#5EEAD4]">
+                          Latest
+                        </span>
+                      ) : (
+                        <span className="neu-inset rounded-full px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-silver">
+                          Previous
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-3 text-xs text-silver">
+                      <span>{item.releaseDate}</span>
+                      {item.fileSize && !item.variants?.length && (
+                        <span className="font-mono">• {item.fileSize}</span>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs text-silver">
-                    <span>{item.releaseDate}</span>
-                    {item.fileSize && <span className="font-mono">• {item.fileSize}</span>}
-                  </div>
-                </div>
+                  {/* Multi-variant Android builds (arm64 latest + 32-bit legacy) */}
+                  {item.variants && item.variants.length > 0 && (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {item.variants.map((variant) => (
+                        <div
+                          key={variant.id}
+                          className="neu-inset rounded-2xl p-4 flex flex-col justify-between gap-3"
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-pearl">
+                                {variant.label}
+                              </span>
+                              <span className="rounded-full bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--color-accent)]">
+                                {variant.badge}
+                              </span>
+                            </div>
+                            <p className="font-mono text-[11px] text-silver">
+                              {variant.version}
+                              {variant.versionCode !== null ? ` · Code ${variant.versionCode}` : ''}
+                              {' · '}
+                              {variant.fileSize}
+                            </p>
+                            <p className="text-[11px] text-silver leading-relaxed">
+                              {variant.androidRange}
+                            </p>
+                          </div>
 
-                {item.changelog.length > 0 && (
-                  <ul className="neu-inset rounded-2xl p-4 space-y-2 text-sm text-silver">
-                    {item.changelog.map((line, i) => (
-                      <li key={i} className="flex items-start gap-2.5">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9CB2FF]" />
-                        <span>{line}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {release.sha256 && (
-                  <div className="neu-inset rounded-xl px-3.5 py-2.5 font-mono text-[11px] text-silver break-all">
-                    <span className="text-pearl/80 font-semibold">SHA-256: </span>
-                    {release.sha256}
-                  </div>
-                )}
-
-                <div className="pt-1 flex flex-wrap gap-3">
-                  {item.apkUrl && (
-                    <a
-                      href={encodeURI(item.apkUrl)}
-                      download="Thursday-Music-v1.3.apk"
-                      rel="noopener noreferrer"
-                      className="neu-btn-dimensional inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
-                    >
-                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Download APK ({item.fileSize ?? '42.8 MB'})</span>
-                    </a>
+                          <div className="space-y-2">
+                            <a
+                              href={variant.downloadUrl}
+                              download={variant.fileName}
+                              rel="noopener noreferrer"
+                              className={
+                                variant.id === 'modern'
+                                  ? 'neu-btn-dimensional inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold'
+                                  : 'neu-btn inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-pearl'
+                              }
+                            >
+                              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>
+                                Download {variant.version} ({variant.fileSize})
+                              </span>
+                            </a>
+                            <div className="font-mono text-[10px] text-silver break-all">
+                              <span className="text-pearl/80 font-semibold">SHA-256: </span>
+                              {variant.sha256}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   )}
-                  {githubReleaseTagUrl && (
-                    <a
-                      href={githubReleaseTagUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="neu-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
-                    >
-                      <span>GitHub Release ({item.version})</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
+
+                  {item.changelog.length > 0 && (
+                    <ul className="neu-inset rounded-2xl p-4 space-y-2 text-sm text-silver">
+                      {item.changelog.map((line, i) => (
+                        <li key={i} className="flex items-start gap-2.5">
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9CB2FF]" />
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                </div>
-              </article>
-            ))
+
+                  {!item.variants?.length && itemSha256 && (
+                    <div className="neu-inset rounded-xl px-3.5 py-2.5 font-mono text-[11px] text-silver break-all">
+                      <span className="text-pearl/80 font-semibold">SHA-256: </span>
+                      {itemSha256}
+                    </div>
+                  )}
+
+                  <div className="pt-1 flex flex-wrap gap-3">
+                    {!item.variants?.length && item.apkUrl && (
+                      <a
+                        href={encodeURI(item.apkUrl)}
+                        download={`Thursday-Music-${item.version}.apk`}
+                        rel="noopener noreferrer"
+                        className="neu-btn inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
+                      >
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Download APK ({item.fileSize ?? '42.8 MB'})</span>
+                      </a>
+                    )}
+                    {itemGithubUrl && (
+                      <a
+                        href={itemGithubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="neu-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
+                      >
+                        <span>GitHub Release ({item.version})</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })
           )}
 
-          {/* Desktop v1.0.0 Builds */}
+          {/* Desktop Builds */}
           <article className="neu-raised rounded-3xl p-6 sm:p-7 space-y-4 text-left">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">

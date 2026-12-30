@@ -64,7 +64,7 @@ export const Footer: React.FC = () => {
               Features
             </a>
             <Link to="/download" className="text-silver hover:text-pearl transition w-fit">
-              Download v1.3
+              Download v1.3.3
             </Link>
             <Link to="/releases" className="text-silver hover:text-pearl transition w-fit">
               Release Notes

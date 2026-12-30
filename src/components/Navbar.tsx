@@ -78,7 +78,7 @@ export const Navbar: React.FC = () => {
                 href={siteConfig.links.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Thursday Music v1.3 GitHub Repository"
+                aria-label="Thursday Music GitHub Repository"
                 title="GitHub · WSBQ-Watari/THURSDAY-MUSIC-1.3v"
                 className="hidden sm:inline-flex btn-secondary h-9 w-9 items-center justify-center rounded-full"
               >

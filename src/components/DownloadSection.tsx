@@ -12,11 +12,17 @@ import {
   Monitor,
   Smartphone,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { siteConfig } from '../config/site';
-import { desktopReleaseInfo, releaseConfig } from '../config/release';
+import {
+  androidVariants,
+  desktopReleaseInfo,
+  releaseConfig,
+  type AndroidVariantId,
+} from '../config/release';
 import { useReleaseInfo } from '../hooks/useReleaseInfo';
 import { useDesktopPlatform } from '../hooks/useDesktopPlatform';
+import { getAndroidVariantById, useAndroidVariant } from '../hooks/useAndroidVariant';
 
 interface DownloadSectionProps {
   isLatestRoute?: boolean;
@@ -27,26 +33,60 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
   isLatestRoute = false,
   compactHomeMode = false,
 }) => {
+  const location = useLocation();
+  const queryVariantParam = new URLSearchParams(location.search).get('variant');
+  const queryVariant: AndroidVariantId | undefined =
+    queryVariantParam === 'legacy' || queryVariantParam === 'modern'
+      ? queryVariantParam
+      : undefined;
+
   const {
     release,
     availabilityStatus,
     releaseError,
     downloadProgress,
     triggerApkDownload,
+    resetDownloadProgress,
   } = useReleaseInfo();
+
+  const {
+    selectedVariantId,
+    setSelectedVariantId,
+    activeVariant,
+    alternateVariant,
+    variants,
+  } = useAndroidVariant(queryVariant);
 
   const { selectedOs, setSelectedOs, activeGroup } = useDesktopPlatform();
   const [copiedCommand, setCopiedCommand] = useState(false);
 
   const autoTriggeredRef = useRef(false);
-  const isAvailable = availabilityStatus === 'available' && Boolean(release.apkUrl);
+  const isAvailable = availabilityStatus === 'available' && Boolean(activeVariant.downloadUrl);
+
+  useEffect(() => {
+    if (queryVariant && queryVariant !== selectedVariantId) {
+      setSelectedVariantId(queryVariant);
+    }
+  }, [queryVariant, selectedVariantId, setSelectedVariantId]);
 
   useEffect(() => {
     if (isLatestRoute && isAvailable && !autoTriggeredRef.current) {
       autoTriggeredRef.current = true;
-      void triggerApkDownload();
+      const target = queryVariant ? getAndroidVariantById(queryVariant) : activeVariant;
+      void triggerApkDownload(false, {
+        url: target.downloadUrl,
+        fileSize: target.fileSize,
+        fileName: target.fileName,
+        version: target.version,
+      });
     }
-  }, [isLatestRoute, isAvailable, triggerApkDownload]);
+  }, [isLatestRoute, isAvailable, queryVariant, activeVariant, triggerApkDownload]);
+
+  const handleSelectVariant = (id: AndroidVariantId) => {
+    if (id === selectedVariantId) return;
+    resetDownloadProgress();
+    setSelectedVariantId(id);
+  };
 
   const handleCopyTip = async () => {
     try {
@@ -59,10 +99,20 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
   };
 
   const HeadingTag = compactHomeMode ? 'h2' : 'h1';
-  const fallbackHref = release.apkUrl ? encodeURI(release.apkUrl) : '/downloads/v1.3.apk';
+  const modernVariant = androidVariants[0];
+  const legacyVariant = androidVariants[1];
   const githubReleaseUrl = releaseConfig.githubRepo
-    ? `https://github.com/${releaseConfig.githubRepo}/releases/tag/${release.version ?? 'v1.3'}`
+    ? `https://github.com/${releaseConfig.githubRepo}/releases/tag/${release.version ?? 'v1.3.3'}`
     : siteConfig.links.githubUrl;
+
+  const triggerActiveVariantDownload = (immediate = false) => {
+    triggerApkDownload(immediate, {
+      url: activeVariant.downloadUrl,
+      fileSize: activeVariant.fileSize,
+      fileName: activeVariant.fileName,
+      version: activeVariant.version,
+    });
+  };
 
   return (
     <section
@@ -80,16 +130,18 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
             id="download-heading"
             className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-pearl"
           >
-            {isLatestRoute ? `Download ${release.appName}.` : `Get Thursday Music ${release.version ?? 'v1.3'}.`}
+            {isLatestRoute
+              ? `Download ${release.appName}.`
+              : `Get Thursday Music ${release.version ?? 'v1.3.3'}.`}
           </HeadingTag>
           <p className="text-sm sm:text-base text-silver">
-            Official Android APK ({release.fileSize ?? '42.8 MB'}) and Desktop PC releases ({desktopReleaseInfo.version}) hosted directly — free, private, and ad-free.
+            Two Android builds — {modernVariant.version} for Android 10–18 / Latest ({modernVariant.fileSize}) &amp; {legacyVariant.version} 32-bit for older Android 7–9/10 ({legacyVariant.fileSize}) — plus Desktop PC ({desktopReleaseInfo.version}).
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 items-stretch">
-          {/* Primary Android APK Release Panel */}
-          <div className="md:col-span-6 min-w-0 surface-card rounded-2xl p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-6 text-left">
+          {/* Primary Android APK Release Panel (arm64 latest vs 32-bit older phones) */}
+          <div className="md:col-span-6 min-w-0 surface-card rounded-2xl p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-5 text-left">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <span className="font-mono text-[11px] text-[var(--color-accent)] uppercase tracking-wider">
@@ -99,10 +151,40 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                   Thursday Music for Android
                 </h3>
                 <p className="text-xs sm:text-sm text-silver">
-                  Version {release.version ?? 'v1.3'} (Build {release.versionCode ?? 173}) · {release.fileSize ?? '42.8 MB'} · Android 8.0+
+                  {activeVariant.version}
+                  {activeVariant.versionCode !== null ? ` (Build ${activeVariant.versionCode})` : ''}
+                  {' · '}
+                  {activeVariant.fileSize} · {activeVariant.arch}
                 </p>
               </div>
               <Smartphone className="h-6 w-6 text-silver shrink-0" aria-hidden="true" />
+            </div>
+
+            {/* Android Variant Tabs */}
+            <div
+              role="tablist"
+              aria-label="Android Architecture & Version"
+              className="neu-inset grid grid-cols-2 gap-1 rounded-full p-1"
+            >
+              {variants.map((variant) => {
+                const active = variant.id === selectedVariantId;
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleSelectVariant(variant.id)}
+                    className={`rounded-full px-3 py-2 sm:py-1.5 text-xs font-semibold transition cursor-pointer min-h-[36px] truncate ${
+                      active
+                        ? 'bg-[var(--bg-surface)] text-pearl shadow-sm'
+                        : 'text-silver hover:text-pearl'
+                    }`}
+                  >
+                    {variant.label}
+                  </button>
+                );
+              })}
             </div>
 
             {releaseError && (
@@ -115,14 +197,18 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
               {isAvailable ? (
                 <button
                   type="button"
-                  onClick={() => triggerApkDownload(downloadProgress.status === 'downloading')}
+                  onClick={() =>
+                    triggerActiveVariantDownload(downloadProgress.status === 'downloading')
+                  }
                   className="btn-primary flex w-full items-center justify-between gap-3 rounded-full px-6 py-4 text-sm font-semibold cursor-pointer min-h-[52px]"
                 >
                   {downloadProgress.status === 'downloading' ? (
                     <>
                       <span className="inline-flex items-center gap-2.5">
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        <span>Starting Download APK in {downloadProgress.countdown ?? 3}s…</span>
+                        <span>
+                          Starting {activeVariant.version} APK in {downloadProgress.countdown ?? 3}s…
+                        </span>
                       </span>
                       <span className="font-mono text-xs">{downloadProgress.percent ?? 33}%</span>
                     </>
@@ -130,7 +216,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                     <>
                       <span className="inline-flex items-center gap-2.5">
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                        <span>Download Started • Download APK Again</span>
+                        <span>Download Started • Download {activeVariant.version} Again</span>
                       </span>
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </>
@@ -138,7 +224,9 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                     <>
                       <span className="inline-flex items-center gap-2.5">
                         <Download className="h-4 w-4" aria-hidden="true" />
-                        <span>Download APK ({release.fileSize ?? '42.8 MB'})</span>
+                        <span>
+                          Download {activeVariant.version} APK ({activeVariant.fileSize})
+                        </span>
                       </span>
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </>
@@ -171,7 +259,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                   <div className="flex justify-end">
                     <button
                       type="button"
-                      onClick={() => triggerApkDownload(true)}
+                      onClick={() => triggerActiveVariantDownload(true)}
                       className="text-[11px] font-medium text-[var(--color-accent)] underline cursor-pointer"
                     >
                       Skip wait &amp; download now →
@@ -183,17 +271,47 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
               {downloadProgress.status === 'started' && (
                 <div role="status" className="neu-inset rounded-xl p-3.5 text-xs flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[var(--color-mint)] font-medium">
-                    Download initiated! Check your notification bar or Downloads folder.
+                    Download initiated ({activeVariant.version})! Check your Downloads folder.
                   </span>
                   <a
-                    href={fallbackHref}
-                    download="Thursday-Music-v1.3.apk"
+                    href={activeVariant.downloadUrl}
+                    download={activeVariant.fileName}
+                    rel="noopener noreferrer"
                     className="font-semibold text-[var(--color-accent)] underline"
                   >
                     Direct APK Link
                   </a>
                 </div>
               )}
+
+              {/* Compact compatibility note + alternate build quick-link */}
+              <div className="neu-inset rounded-xl px-3.5 py-2.5 text-[11px] space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-silver">
+                  <span className="font-medium text-pearl/90">{activeVariant.androidRange}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-accent)]">
+                    {activeVariant.badge}
+                  </span>
+                </div>
+                <p className="text-silver leading-relaxed">{activeVariant.summary}</p>
+                <div className="pt-1 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-silver">
+                    {alternateVariant.id === 'legacy'
+                      ? 'Older 32-bit phone?'
+                      : 'Newer arm64 phone (Android 10+)?'}
+                  </span>
+                  <a
+                    href={alternateVariant.downloadUrl}
+                    download={alternateVariant.fileName}
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[var(--color-accent)] hover:underline"
+                  >
+                    <span>
+                      {alternateVariant.version} ({alternateVariant.fileSize})
+                    </span>
+                    <Download className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
             </div>
 
             <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 text-xs text-silver">
@@ -208,7 +326,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-medium text-silver hover:text-pearl transition"
                 >
-                  <span>GitHub Source ({release.version ?? 'v1.3'})</span>
+                  <span>GitHub Release ({release.version ?? 'v1.3.3'})</span>
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
               )}

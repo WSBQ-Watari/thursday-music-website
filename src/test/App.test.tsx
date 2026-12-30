@@ -4,6 +4,7 @@ import { App } from '../App';
 import { formatBytes, getInitialReleaseState, releaseConfig } from '../config/release';
 import { resolveSeasonForTime } from '../context/SeasonContext';
 import { detectDesktopPlatform, isMobileOrTabletDevice } from '../hooks/useDesktopPlatform';
+import { detectAndroidVariant } from '../hooks/useAndroidVariant';
 
 describe('Thursday Music Official Product Showcase Website', () => {
   afterEach(() => {
@@ -17,11 +18,27 @@ describe('Thursday Music Official Product Showcase Website', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: /Music that feels right\./i })
     ).toBeInTheDocument();
-    expect(screen.getByText(/Release · Android v1\.3 & Desktop v1\.0\.2/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Release · Android v1\.3\.3 & v1\.3\.1 \(32-bit\) · Desktop v1\.0\.2/i)
+    ).toBeInTheDocument();
     expect(screen.queryByText(/Celebrate 2027/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/to 2027/i)).not.toBeInTheDocument();
 
-    expect(screen.getByRole('link', { name: /Download v1\.3 APK/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Download v1\.3\.3 APK \(72\.8 MB\)/i })).toHaveAttribute(
+      'href',
+      '/download/latest?variant=modern'
+    );
+
+    // Quick Android build switcher inside Hero updates top CTA to older 32-bit build (v1.3.1)
+    fireEvent.click(screen.getByRole('button', { name: /Android 7–9\/10 · 32-bit \(v1\.3\.1\)/i }));
+    expect(screen.getByRole('link', { name: /Download v1\.3\.1 APK \(40\.7 MB\)/i })).toHaveAttribute(
+      'href',
+      '/download/latest?variant=legacy'
+    );
+    // Switch back to modern arm64 build (v1.3.3)
+    fireEvent.click(screen.getByRole('button', { name: /Android 10\+ \(v1\.3\.3\)/i }));
+    expect(screen.getByRole('link', { name: /Download v1\.3\.3 APK \(72\.8 MB\)/i })).toBeInTheDocument();
+
     expect(
       screen.getByRole('link', { name: /Download Thursday Music Desktop for Windows/i })
     ).toHaveAttribute('href', '/downloads/THURSDAY_MUSIC_1.0.2_x64_en-US.msi');
@@ -112,7 +129,7 @@ describe('Thursday Music Official Product Showcase Website', () => {
     window.history.pushState({}, '', '/');
     render(<App />);
 
-    expect(screen.getByRole('heading', { level: 2, name: /Built clean\. Upgraded for v1\.3\./i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Built clean\. Upgraded for v1\.3\.3\./i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: /UI Bug Fixes & Polish/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: /Desktop Client is Out/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /Built independently by Parv Gaur/i })).toBeInTheDocument();
@@ -121,7 +138,7 @@ describe('Thursday Music Official Product Showcase Website', () => {
     expect(chaiLinks[0]).toHaveAttribute('href', 'https://buymeachai.ezee.li/Parvv');
 
     const githubNavLink = screen.getByRole('link', {
-      name: /Thursday Music v1\.3 GitHub Repository/i,
+      name: /Thursday Music GitHub Repository/i,
     });
     expect(githubNavLink).toHaveAttribute(
       'href',
@@ -177,34 +194,77 @@ describe('Thursday Music Official Product Showcase Website', () => {
     expect(screen.getByRole('button', { name: /How can I contact the developer/i })).toBeInTheDocument();
   });
 
-  it('renders /download, /download/latest, and /releases routes cleanly', async () => {
+  it('renders /download, /download/latest, and /releases routes cleanly with both Android variants', async () => {
     window.history.pushState({}, '', '/download');
     const d1 = render(<App />);
-    const downloadButtons = await screen.findAllByRole('button', { name: /Download APK/i });
+    const downloadButtons = await screen.findAllByRole('button', { name: /Download v1\.3\.3 APK/i });
     expect(downloadButtons.length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/Get Thursday Music v1\.3\./i)).toBeInTheDocument();
+    expect(screen.getByText(/Get Thursday Music v1\.3\.3\./i)).toBeInTheDocument();
+
+    // Switch to 32-bit older Android tab inside DownloadSection
+    fireEvent.click(screen.getByRole('tab', { name: /Android 7–9\/10 · 32-bit/i }));
+    expect(await screen.findByRole('button', { name: /Download v1\.3\.1 APK \(40\.7 MB\)/i })).toBeInTheDocument();
+    // Switch back to arm64 latest tab
+    fireEvent.click(screen.getByRole('tab', { name: /Android 10\+ · arm64/i }));
+    expect(await screen.findByRole('button', { name: /Download v1\.3\.3 APK \(72\.8 MB\)/i })).toBeInTheDocument();
     d1.unmount();
 
-    window.history.pushState({}, '', '/download/latest');
+    window.history.pushState({}, '', '/download/latest?variant=legacy');
     const d2 = render(<App />);
     expect(screen.getByText(/Latest Release/i)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Android 7–9\/10 · 32-bit/i })).toHaveAttribute('aria-selected', 'true');
     d2.unmount();
 
     window.history.pushState({}, '', '/releases');
     const d3 = render(<App />);
     expect(screen.getByRole('heading', { level: 1, name: /Releases/i })).toBeInTheDocument();
-    expect(screen.getAllByText(/v1\.3/i).length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: /Download v1\.3\.3 \(72\.8 MB\)/i })).toHaveAttribute(
+      'href',
+      'https://github.com/WSBQ-Watari/THURSDAY-MUSIC-1.3v/releases/download/v1.3.3/ThursdayMusic-v1.3.3-universal.apk'
+    );
+    expect(screen.getByRole('link', { name: /Download v1\.3\.1 \(40\.7 MB\)/i })).toHaveAttribute(
+      'href',
+      'https://github.com/WSBQ-Watari/THURSDAY-MUSIC-1.3v/releases/download/v1.3.3/ThursdayMusic-V-1.3.1-android-7.8.9.apk'
+    );
+    expect(screen.getByText(/48EE042143C2CA635A0D89F9E4DA4A1CC964BB78A2EF39129F1D9280817DE92E/i)).toBeInTheDocument();
+    expect(screen.getByText(/36D65A98F9605B38ABC9644F78ADA609BD1CC5169E7C70CA74CDFC2B26631922/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Android v1\.3$/i })).toBeInTheDocument();
     d3.unmount();
 
     expect(formatBytes(24 * 1024 * 1024)).toBe('24.0 MB');
     const resolved = getInitialReleaseState({
       ...releaseConfig,
+      apkUrl: null,
       localApkPath: '/downloads/v1.3.apk',
       version: 'v1.3',
       versionCode: 18,
     });
     expect(resolved.hostingType).toBe('vercel-local');
     expect(resolved.versionCode).toBe(18);
+  });
+
+  it('auto-detects legacy 32-bit Android 7–9 vs modern Android 10+ devices', () => {
+    expect(
+      detectAndroidVariant('Mozilla/5.0 (Linux; Android 7.1.2; Redmi 4) AppleWebKit/537.36')
+    ).toBe('legacy');
+    expect(
+      detectAndroidVariant('Mozilla/5.0 (Linux; Android 8.1.0; SM-J730F) AppleWebKit/537.36')
+    ).toBe('legacy');
+    expect(
+      detectAndroidVariant('Mozilla/5.0 (Linux; Android 9; Pixel 2) AppleWebKit/537.36')
+    ).toBe('legacy');
+    expect(
+      detectAndroidVariant('Mozilla/5.0 (Linux; Android 10; SM-A505F) AppleWebKit/537.36')
+    ).toBe('modern');
+    expect(
+      detectAndroidVariant('Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36')
+    ).toBe('modern');
+    expect(
+      detectAndroidVariant('Mozilla/5.0 (Linux; Android 17; Pixel 11) AppleWebKit/537.36')
+    ).toBe('modern');
+    expect(
+      detectAndroidVariant('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
+    ).toBe('modern');
   });
 
   it('supports light and dark mode toggling via Navbar and Highlights controls', () => {

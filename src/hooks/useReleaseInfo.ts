@@ -3,6 +3,7 @@ import {
   releaseConfig,
   getInitialReleaseState,
   formatBytes,
+  androidVariants,
   type ReleaseHistoryItem,
   type ResolvedRelease,
 } from '../config/release';
@@ -177,6 +178,7 @@ export function useReleaseInfo() {
             `https://github.com/${repo}/releases`,
           sha256: releaseConfig.sha256,
           changelog: parseChangelogLines(latest.body),
+          variants: androidVariants,
           history,
           source: 'github',
         });
@@ -213,10 +215,12 @@ export function useReleaseInfo() {
     return () => controller.abort();
   }, [release.apkUrl, release.hostingType]);
 
-  const triggerNativeDownload = useCallback((targetUrl: string) => {
+  const triggerNativeDownload = useCallback((targetUrl: string, customFileName?: string | null) => {
     const encodedUrl = targetUrl.startsWith('/') ? encodeURI(targetUrl) : targetUrl;
     const filename =
-      targetUrl.split('/').pop()?.split('?')[0] || 'Thursday Music.apk';
+      customFileName ||
+      targetUrl.split('/').pop()?.split('?')[0] ||
+      'Thursday Music.apk';
 
     const anchor = document.createElement('a');
     anchor.href = encodedUrl;
@@ -228,10 +232,29 @@ export function useReleaseInfo() {
     anchor.remove();
   }, []);
 
+  const resetDownloadProgress = useCallback(() => {
+    timersRef.current.forEach((t) => clearTimeout(t));
+    timersRef.current = [];
+    setDownloadProgress({
+      status: 'idle',
+      percent: null,
+      countdown: null,
+      loadedLabel: null,
+      totalLabel: null,
+      message: null,
+    });
+  }, []);
+
   const triggerApkDownload = useCallback(
-    (immediate = false) => {
-      const url = release.apkUrl;
-      if (!url || availabilityStatus !== 'available') return;
+    (
+      immediate = false,
+      override?: { url: string; fileSize?: string | null; fileName?: string | null; version?: string | null }
+    ) => {
+      const url = override?.url ?? release.apkUrl;
+      const targetSize = override?.fileSize ?? release.fileSize ?? '72.8 MB';
+      const targetFileName = override?.fileName ?? null;
+      const targetVersion = override?.version ?? release.version ?? 'v1.3.3';
+      if (!url || (!override && availabilityStatus !== 'available')) return;
 
       // Clear any previous running countdown
       timersRef.current.forEach((t) => clearTimeout(t));
@@ -239,14 +262,14 @@ export function useReleaseInfo() {
 
       if (immediate) {
         try {
-          triggerNativeDownload(url);
+          triggerNativeDownload(url, targetFileName);
           setDownloadProgress({
             status: 'started',
             percent: 100,
             countdown: 0,
-            loadedLabel: release.fileSize ?? '80.5 MB',
-            totalLabel: release.fileSize ?? '80.5 MB',
-            message: 'Download initiated! Check your Android notification bar or Downloads folder.',
+            loadedLabel: targetSize,
+            totalLabel: targetSize,
+            message: `Download initiated (${targetVersion})! Check your Android notification bar or Downloads folder.`,
           });
         } catch {
           setDownloadProgress({
@@ -268,8 +291,8 @@ export function useReleaseInfo() {
         percent: 33,
         countdown: 3,
         loadedLabel: null,
-        totalLabel: release.fileSize ?? '80.5 MB',
-        message: 'Preparing official APK release (3s)…',
+        totalLabel: targetSize,
+        message: `Preparing ${targetVersion} APK release (3s)…`,
       });
 
       // Second 2: 2 seconds remaining
@@ -279,7 +302,7 @@ export function useReleaseInfo() {
           percent: 66,
           countdown: 2,
           loadedLabel: null,
-          totalLabel: release.fileSize ?? '80.5 MB',
+          totalLabel: targetSize,
           message: 'Allocating high-speed direct stream (2s)…',
         });
       }, 1000);
@@ -291,22 +314,22 @@ export function useReleaseInfo() {
           percent: 90,
           countdown: 1,
           loadedLabel: null,
-          totalLabel: release.fileSize ?? '80.5 MB',
-          message: 'Starting official Android download (1s)…',
+          totalLabel: targetSize,
+          message: `Starting ${targetVersion} Android download (1s)…`,
         });
       }, 2000);
 
       // Second 4 (after 3000ms): trigger download
       const t3 = window.setTimeout(() => {
         try {
-          triggerNativeDownload(url);
+          triggerNativeDownload(url, targetFileName);
           setDownloadProgress({
             status: 'started',
             percent: 100,
             countdown: 0,
-            loadedLabel: release.fileSize ?? '80.5 MB',
-            totalLabel: release.fileSize ?? '80.5 MB',
-            message: 'Download started! Check your phone notification bar or Downloads folder.',
+            loadedLabel: targetSize,
+            totalLabel: targetSize,
+            message: `Download started (${targetVersion})! Check your phone notification bar or Downloads folder.`,
           });
         } catch {
           setDownloadProgress({
@@ -322,7 +345,7 @@ export function useReleaseInfo() {
 
       timersRef.current = [t1, t2, t3];
     },
-    [release.apkUrl, release.fileSize, availabilityStatus, triggerNativeDownload]
+    [release.apkUrl, release.fileSize, release.version, availabilityStatus, triggerNativeDownload]
   );
 
   return {
@@ -332,5 +355,6 @@ export function useReleaseInfo() {
     releaseError,
     downloadProgress,
     triggerApkDownload,
+    resetDownloadProgress,
   };
 }

@@ -7,6 +7,26 @@
  * Routes served: /download, /download/latest, /releases
  */
 
+export type AndroidVariantId = 'modern' | 'legacy';
+
+export interface AndroidVariant {
+  id: AndroidVariantId;
+  label: string;
+  shortLabel: string;
+  badge: string;
+  version: string;
+  versionCode: number | null;
+  arch: string;
+  androidRange: string;
+  summary: string;
+  fileSize: string;
+  fileName: string;
+  downloadUrl: string;
+  sha256: string;
+  releaseDate: string;
+  hostingType: 'vercel-local' | 'external-https' | 'github';
+}
+
 export interface ReleaseInstallStep {
   step: number;
   title: string;
@@ -21,6 +41,8 @@ export interface ReleaseHistoryItem {
   apkUrl: string | null;
   releasePageUrl: string | null;
   changelog: string[];
+  sha256?: string | null;
+  variants?: AndroidVariant[];
   isLatest?: boolean;
 }
 
@@ -71,34 +93,97 @@ export interface ReleaseConfig {
   installSteps: ReleaseInstallStep[];
 }
 
+export const androidVariants: AndroidVariant[] = [
+  {
+    id: 'modern',
+    label: 'Android 10+ · arm64',
+    shortLabel: '10–18 / Latest',
+    badge: 'Recommended',
+    version: 'v1.3.3',
+    versionCode: 177,
+    arch: 'Universal (incl. arm64-v8a)',
+    androidRange: 'Android 10–18 / Latest · arm64 (min Android 8.0+)',
+    summary:
+      'Latest v1.3.3 with JioSaavn 320 kbps & FLAC audio, 17 synced lyrics providers, DJ Automix, Shazam fix, and Liquid Glass UI.',
+    fileSize: '72.8 MB',
+    fileName: 'ThursdayMusic-v1.3.3-universal.apk',
+    downloadUrl:
+      'https://github.com/WSBQ-Watari/THURSDAY-MUSIC-1.3v/releases/download/v1.3.3/ThursdayMusic-v1.3.3-universal.apk',
+    sha256: '48EE042143C2CA635A0D89F9E4DA4A1CC964BB78A2EF39129F1D9280817DE92E',
+    releaseDate: 'December 30, 2026',
+    hostingType: 'github',
+  },
+  {
+    id: 'legacy',
+    label: 'Android 7–9/10 · 32-bit',
+    shortLabel: '7–9 / 10 (32-bit)',
+    badge: 'Older Phones',
+    version: 'v1.3.1',
+    versionCode: null,
+    arch: '32-bit legacy',
+    androidRange: 'Android 7, 8, 9 & older Android 10 (32-bit)',
+    summary:
+      'Dedicated lighter v1.3.1 build for older 32-bit phones running Android 7, 8, 9, or 32-bit Android 10.',
+    fileSize: '40.7 MB',
+    fileName: 'ThursdayMusic-V-1.3.1-android-7.8.9.apk',
+    downloadUrl:
+      'https://github.com/WSBQ-Watari/THURSDAY-MUSIC-1.3v/releases/download/v1.3.3/ThursdayMusic-V-1.3.1-android-7.8.9.apk',
+    sha256: '36D65A98F9605B38ABC9644F78ADA609BD1CC5169E7C70CA74CDFC2B26631922',
+    releaseDate: 'December 30, 2026',
+    hostingType: 'github',
+  },
+];
+
+export const archivedAndroidReleases: ReleaseHistoryItem[] = [
+  {
+    version: 'v1.3',
+    versionCode: 173,
+    releaseDate: 'December 25, 2026',
+    fileSize: '42.8 MB',
+    apkUrl: '/downloads/v1.3.apk',
+    releasePageUrl: 'https://github.com/WSBQ-Watari/THURSDAY-MUSIC-1.3v/releases/tag/v1.3',
+    sha256: '1B19E62DB5A9C8F847F71D0078A91729F7660317837E7639DAEB2F4FBBA8BFE6',
+    changelog: [
+      'Official Thursday Music v1.3 release for Android (arm64-v8a GMS) & Desktop PC.',
+      'Fixed UI layout, responsiveness, and visual polish bugs across screens.',
+      'Upgraded audio clarity, native Rust DSP equalizer, and USB DAC output.',
+      'Added multi-provider synced lyrics, Thursday Connect Wi-Fi handoff, and offline caching.',
+    ],
+    isLatest: false,
+  },
+];
+
 export const releaseConfig: ReleaseConfig = {
   appName: 'Thursday Music',
   officialSiteUrl: 'https://thursdaymusic.vercel.app',
   packageFormat: 'APK',
   githubRepo: 'WSBQ-Watari/THURSDAY-MUSIC-1.3v',
   autoFetchLatestFromGitHub: false,
-  localApkPath: '/downloads/v1.3.apk',
-  apkUrl: null,
+  localApkPath: null,
+  apkUrl:
+    'https://github.com/WSBQ-Watari/THURSDAY-MUSIC-1.3v/releases/download/v1.3.3/ThursdayMusic-v1.3.3-universal.apk',
   releasePageUrl: '/releases',
-  version: 'v1.3',
-  versionCode: 173,
-  releaseDate: 'December 25, 2026',
-  fileSize: '42.8 MB',
-  minAndroidVersion: 'Android 8.0+ (API 26)',
-  sha256: '1B19E62DB5A9C8F847F71D0078A91729F7660317837E7639DAEB2F4FBBA8BFE6',
+  version: 'v1.3.3',
+  versionCode: 177,
+  releaseDate: 'December 30, 2026',
+  fileSize: '72.8 MB',
+  minAndroidVersion: 'Android 10–18 / Latest (v1.3.3 arm64, min 8.0+) & Android 7–9/10 32-bit (v1.3.1)',
+  sha256: '48EE042143C2CA635A0D89F9E4DA4A1CC964BB78A2EF39129F1D9280817DE92E',
   changelog: [
-    'Official Thursday Music v1.3 release for Android & Desktop PC.',
-    'Fixed UI layout, responsiveness, and visual polish bugs across screens.',
-    'Upgraded audio clarity, native Rust DSP equalizer, and USB DAC output.',
-    'Added multi-provider synced lyrics, Thursday Connect Wi-Fi handoff, and offline caching.',
-    'Launched companion native Desktop builds for Windows, macOS, and Linux.',
+    'Higher default audio quality: JioSaavn AAC 320 kbps & Monochrome lossless FLAC (Wi-Fi & cellular).',
+    'Louder, cleaner output with updated LoudnessNormalizer, Dolby Atmos, Spatial Audio, and float/24/32-bit EQ + USB DAC float support.',
+    'DJ Automix & crossfade curves (BASS_SWAP / HOLD_OUTGOING) with headroom trim and Repeat cycle fix.',
+    'TrackMatcher fix to prevent audio/video song mismatch, YouTube chunked streaming, and 403/410 recovery.',
+    'Fixed Shazam music recognition and added 8 keyless LastWave lyrics providers (17 total + AUTO picker) with romanization & spring animations.',
+    'Apple Music Inspired player enabled by default with animated covers, Liquid Glass floating navigation bar, Electric Violet theme, and real-time music haptics.',
+    'In-app update popup with direct download & install; separate v1.3.1 build provided for older 32-bit Android 7–9/10 phones.',
   ],
   installSteps: [
     {
       step: 1,
-      title: 'Download the APK',
+      title: 'Pick Your Android Build',
       description:
-        'Tap Download APK to download Thursday Music v1.3 (42.8 MB).',
+        'Choose v1.3.3 (72.8 MB) for newer arm64 phones (Android 10–18 / Latest), or v1.3.1 (40.7 MB) for older 32-bit phones (Android 7–9 / 10).',
     },
     {
       step: 2,
@@ -110,7 +195,7 @@ export const releaseConfig: ReleaseConfig = {
       step: 3,
       title: 'Open & Install',
       description:
-        'Open the downloaded APK (v1.3.apk) in your Downloads folder and tap Install.',
+        'Open the downloaded APK in your Downloads folder and tap Install.',
     },
   ],
 };
@@ -232,6 +317,7 @@ export interface ResolvedRelease {
   releasePageUrl: string | null;
   sha256: string | null;
   changelog: string[];
+  variants: AndroidVariant[];
   history: ReleaseHistoryItem[];
   source: 'static' | 'github' | 'unconfigured';
 }
@@ -254,12 +340,14 @@ export function getInitialReleaseState(config: ReleaseConfig = releaseConfig): R
     (config.githubRepo ? `https://github.com/${config.githubRepo}/releases` : null);
 
   const hostingType: ResolvedRelease['hostingType'] = config.apkUrl
-    ? 'external-https'
+    ? config.apkUrl.startsWith('https://github.com/')
+      ? 'github'
+      : 'external-https'
     : config.localApkPath
       ? 'vercel-local'
       : 'unconfigured';
 
-  const history: ReleaseHistoryItem[] =
+  const latestItem: ReleaseHistoryItem[] =
     hasStaticRelease && config.version
       ? [
           {
@@ -270,6 +358,8 @@ export function getInitialReleaseState(config: ReleaseConfig = releaseConfig): R
             apkUrl: effectiveApkUrl,
             releasePageUrl: resolvedReleasePage,
             changelog: config.changelog,
+            sha256: config.sha256,
+            variants: androidVariants,
             isLatest: true,
           },
         ]
@@ -287,7 +377,8 @@ export function getInitialReleaseState(config: ReleaseConfig = releaseConfig): R
     releasePageUrl: resolvedReleasePage,
     sha256: config.sha256,
     changelog: config.changelog,
-    history,
+    variants: androidVariants,
+    history: [...latestItem, ...archivedAndroidReleases],
     source: hasStaticRelease ? 'static' : 'unconfigured',
   };
 }

@@ -28,7 +28,7 @@ export const FAQ: React.FC = () => {
             Questions
           </h2>
           <p className="text-sm leading-relaxed text-silver">
-            Everything you need to know about Android v1.3, PC Desktop, and reaching Parv Gaur.
+            Everything you need to know about Android v1.3.3 &amp; v1.3.1 (32-bit), PC Desktop, and reaching Parv Gaur.
           </p>
           {siteConfig.links.whatsappUrl && (
             <a

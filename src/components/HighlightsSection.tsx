@@ -15,19 +15,19 @@ const HIGHLIGHTS = [
     icon: SlidersHorizontal,
     title: 'Upgraded Sound Quality',
     description:
-      '10-band Rust DSP parametric equalizer, Automix transitions, and bit-perfect USB DAC output.',
+      'JioSaavn 320 kbps & lossless FLAC defaults, DJ Automix curves, Dolby Atmos, Spatial Audio, and float USB DAC output.',
   },
   {
     icon: Wifi,
     title: 'Synced Lyrics & Connect',
     description:
-      '9 real-time lyric providers plus Thursday Connect LAN handoff between Android and Desktop.',
+      '17 lyric providers with romanization & Shazam fix, plus Thursday Connect LAN handoff between Android and Desktop.',
   },
   {
     icon: Monitor,
     title: 'Desktop Client is Out',
     description:
-      'Native Go + mygo installers for Windows, macOS, and Linux alongside our 42.8 MB Android APK.',
+      'Native Go + mygo installers for Windows, macOS, and Linux alongside v1.3.3 (arm64) & v1.3.1 (32-bit) Android APKs.',
   },
 ];
 
@@ -52,7 +52,7 @@ export const HighlightsSection: React.FC = () => {
             id="features-heading"
             className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-pearl"
           >
-            Built clean. Upgraded for v1.3.
+            Built clean. Upgraded for v1.3.3.
           </h2>
           <p className="text-sm sm:text-base text-silver">
             Engineered across mobile and desktop without clutter — focused purely on sound, lyrics, and speed.
