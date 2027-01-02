@@ -378,28 +378,52 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
             </div>
 
             {/* Direct Downloads for Selected OS */}
-            <div className="space-y-2">
-              {activeGroup.artifacts.map((artifact) => (
-                <a
-                  key={artifact.id}
-                  href={artifact.downloadUrl}
-                  download={artifact.fileName}
-                  className="btn-secondary flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition hover:border-[var(--color-accent)]/55"
-                >
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold text-pearl break-words">
-                      {artifact.label}
+            <div className="space-y-2.5">
+              {activeGroup.artifacts.map((artifact, idx) => {
+                const isPrimary = idx === 0;
+                return (
+                  <a
+                    key={artifact.id}
+                    href={artifact.downloadUrl}
+                    download={artifact.fileName}
+                    className={
+                      isPrimary
+                        ? 'btn-primary flex w-full items-center justify-between gap-3 rounded-full px-6 py-3.5 min-h-[52px] text-left shadow-sm'
+                        : 'btn-secondary flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition hover:border-[var(--color-accent)]/55'
+                    }
+                  >
+                    <div className="min-w-0">
+                      <div
+                        className={`text-sm font-semibold break-words ${
+                          isPrimary ? '' : 'text-pearl'
+                        }`}
+                      >
+                        {artifact.label}
+                      </div>
+                      <div
+                        className={`font-mono text-[11px] break-words ${
+                          isPrimary ? 'opacity-75' : 'text-silver'
+                        }`}
+                      >
+                        {artifact.detail} ·{' '}
+                        <span className={isPrimary ? 'font-medium' : 'text-pearl/85'}>
+                          {artifact.fileSize}
+                        </span>
+                      </div>
                     </div>
-                    <div className="font-mono text-[11px] text-silver break-words">
-                      {artifact.detail} · <span className="text-pearl/85">{artifact.fileSize}</span>
-                    </div>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--color-accent)]/15 px-2.5 py-1 font-mono text-xs font-semibold text-[var(--color-accent)]">
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{artifact.format}</span>
-                  </span>
-                </a>
-              ))}
+                    <span
+                      className={
+                        isPrimary
+                          ? 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-current/10 px-3 py-1 font-mono text-xs font-semibold'
+                          : 'inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--color-accent)]/15 px-2.5 py-1 font-mono text-xs font-semibold text-[var(--color-accent)]'
+                      }
+                    >
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{artifact.format}</span>
+                    </span>
+                  </a>
+                );
+              })}
             </div>
 
             <div className="neu-inset min-w-0 w-full overflow-hidden rounded-xl px-3.5 py-2.5 text-[11px] space-y-1">

@@ -267,39 +267,59 @@ describe('Thursday Music Official Product Showcase Website', () => {
     ).toBe('modern');
   });
 
-  it('supports light and dark mode toggling via Navbar and Highlights controls', () => {
+  it('defaults to dark theme as 1st priority and supports light/dark toggling via Navbar and Highlights controls', () => {
     window.history.pushState({}, '', '/');
     localStorage.clear();
-    const { unmount } = render(<App />);
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(prefers-color-scheme: light)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
 
-    const toggleButtons = screen.getAllByRole('button', {
-      name: /(Switch to light mode|Switch to dark mode)/i,
-    });
-    expect(toggleButtons.length).toBeGreaterThan(0);
-    const navToggle = toggleButtons[0];
+    try {
+      const { unmount } = render(<App />);
 
-    const initialTheme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
-    fireEvent.click(navToggle);
+      // Dark theme must stay 1st priority even when OS reports prefers-color-scheme: light
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+      expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+      expect(localStorage.getItem('thursday-theme')).toBeNull();
 
-    const expectedNewTheme = initialTheme === 'dark' ? 'light' : 'dark';
-    expect(document.documentElement.classList.contains(expectedNewTheme)).toBe(true);
-    expect(document.documentElement.getAttribute('data-theme')).toBe(expectedNewTheme);
-    expect(localStorage.getItem('thursday-theme')).toBe(expectedNewTheme);
+      const toggleButtons = screen.getAllByRole('button', {
+        name: /(Switch to light mode|Switch to dark mode)/i,
+      });
+      expect(toggleButtons.length).toBeGreaterThan(0);
+      const navToggle = toggleButtons[0];
 
-    const lightModeBtn = screen.getByRole('button', { name: /^Light Mode$/i });
-    const darkModeBtn = screen.getByRole('button', { name: /^Dark Mode$/i });
+      fireEvent.click(navToggle);
+      expect(document.documentElement.classList.contains('light')).toBe(true);
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+      expect(localStorage.getItem('thursday-theme')).toBe('light');
 
-    fireEvent.click(lightModeBtn);
-    expect(lightModeBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(darkModeBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(document.documentElement.classList.contains('light')).toBe(true);
+      const lightModeBtn = screen.getByRole('button', { name: /^Light Mode$/i });
+      const darkModeBtn = screen.getByRole('button', { name: /^Dark Mode$/i });
 
-    fireEvent.click(darkModeBtn);
-    expect(darkModeBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(lightModeBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
+      fireEvent.click(darkModeBtn);
+      expect(darkModeBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(lightModeBtn).toHaveAttribute('aria-pressed', 'false');
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+      expect(localStorage.getItem('thursday-theme')).toBe('dark');
 
-    unmount();
+      fireEvent.click(lightModeBtn);
+      expect(lightModeBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(darkModeBtn).toHaveAttribute('aria-pressed', 'false');
+      expect(document.documentElement.classList.contains('light')).toBe(true);
+      expect(localStorage.getItem('thursday-theme')).toBe('light');
+
+      unmount();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
   });
 
   it('renders Privacy Policy, Terms, and 404 routes cleanly', () => {

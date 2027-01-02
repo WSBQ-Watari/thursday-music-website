@@ -86,13 +86,13 @@ export const Hero: React.FC = () => {
             href={primaryArtifact.downloadUrl}
             download={primaryArtifact.fileName}
             aria-label={`Download Thursday Music Desktop for ${activeGroup.label} ${primaryArtifact.label} (${primaryArtifact.fileSize})`}
-            className="btn-secondary w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-5 sm:px-6 py-3.5 min-h-[48px] text-sm font-semibold border-[var(--color-accent)]/35 hover:border-[var(--color-accent)]/70"
+            className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-5 sm:px-6 py-3.5 min-h-[48px] text-sm font-semibold shadow-sm"
           >
-            <Monitor className="h-4 w-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+            <Monitor className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               Download for {activeGroup.label} ({primaryArtifact.fileSize})
             </span>
-            <Download className="h-4 w-4 shrink-0 text-silver" aria-hidden="true" />
+            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
           </a>
         </div>
 

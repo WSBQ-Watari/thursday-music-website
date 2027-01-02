@@ -108,18 +108,16 @@ export const AppShowcase: React.FC = () => {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => handleSelectTab(screen.id, index)}
-                  className={`w-full py-3.5 px-3 rounded-xl text-left transition-colors cursor-pointer flex items-start justify-between gap-4 group ${
-                    selected
-                      ? 'bg-[var(--bg-surface)]/80 text-pearl'
-                      : 'text-silver hover:text-pearl hover:bg-[var(--bg-surface)]/40'
-                  }`}
+                  className={`w-full py-3.5 px-3 rounded-xl text-left transition-colors cursor-pointer flex items-start justify-between gap-4 group ${selected
+                    ? 'bg-[var(--bg-surface)]/80 text-pearl'
+                    : 'text-silver hover:text-pearl hover:bg-[var(--bg-surface)]/40'
+                    }`}
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2.5">
                       <span
-                        className={`font-mono text-[11px] shrink-0 ${
-                          selected ? 'text-[var(--color-accent)]' : 'text-silver/60'
-                        }`}
+                        className={`font-mono text-[11px] shrink-0 ${selected ? 'text-[var(--color-accent)]' : 'text-silver/60'
+                          }`}
                       >
                         0{index + 1}
                       </span>
@@ -134,11 +132,10 @@ export const AppShowcase: React.FC = () => {
                     )}
                   </div>
                   <span
-                    className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full transition-opacity ${
-                      selected
-                        ? 'bg-[var(--color-accent)] opacity-100'
-                        : 'bg-silver opacity-0 group-hover:opacity-40'
-                    }`}
+                    className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full transition-opacity ${selected
+                      ? 'bg-[var(--color-accent)] opacity-100'
+                      : 'bg-silver opacity-0 group-hover:opacity-40'
+                      }`}
                   />
                 </button>
               );
@@ -147,9 +144,9 @@ export const AppShowcase: React.FC = () => {
         </div>
 
         {/* Right Hardware Showcase Stage */}
-        <div className="lg:col-span-7 min-w-0">
+        <div className="lg:col-span-7 min-w-0 lg:pl-4">
           {/* Desktop (lg+) Centered 3-Phone Carousel */}
-          <div className="hidden lg:flex items-center justify-center gap-5">
+          <div className="hidden lg:flex w-full items-center justify-between gap-2.5 xl:gap-4">
             <button
               type="button"
               onClick={() => handleStep(-1)}
@@ -159,7 +156,7 @@ export const AppShowcase: React.FC = () => {
               <ChevronLeft className="h-4 w-4 text-pearl" />
             </button>
 
-            <div className="flex items-center justify-center gap-5">
+            <div className="flex flex-1 min-w-0 items-center justify-center gap-2.5 xl:gap-4">
               {siteConfig.showcaseScreens.map((screen, idx) => {
                 const isSelected = screen.id === activeId;
                 const offset = idx - activeIndex;
@@ -172,18 +169,18 @@ export const AppShowcase: React.FC = () => {
                     onClick={() => handleSelectTab(screen.id, idx)}
                     layout
                     animate={{
-                      scale: isSelected ? 1 : 0.84,
-                      opacity: isSelected ? 1 : 0.42,
+                      scale: isSelected ? 1 : 0.94,
+                      opacity: isSelected ? 1 : 0.45,
                     }}
                     transition={panelTransition}
                     aria-label={`Preview ${screen.label} screen`}
-                    className={`relative shrink-0 rounded-[34px] phone-frame p-2 aspect-[9/19.2] cursor-pointer ${
+                    className={`relative shrink-0 rounded-[28px] xl:rounded-[34px] phone-frame p-1.5 xl:p-2 aspect-[9/19.2] cursor-pointer ${
                       isSelected
-                        ? 'w-[245px] z-20 ring-1 ring-[var(--color-accent)]/50'
-                        : 'w-[180px] z-10 hover:opacity-75'
+                        ? 'w-[186px] xl:w-[214px] z-20 ring-1 ring-[var(--color-accent)]/50'
+                        : 'w-[116px] xl:w-[134px] z-10 hover:opacity-75'
                     }`}
                   >
-                    <div className="h-full w-full overflow-hidden rounded-[26px] bg-black">
+                    <div className="h-full w-full overflow-hidden rounded-[22px] xl:rounded-[26px] bg-black">
                       <AnimatePresence mode="wait">
                         <motion.div
                           key={`${screen.id}-${isSelected}`}
@@ -255,9 +252,8 @@ export const AppShowcase: React.FC = () => {
                       type="button"
                       onClick={() => handleSelectTab(screen.id, idx)}
                       aria-label={`Preview ${screen.label} screen`}
-                      className={`snap-center shrink-0 w-[220px] sm:w-[250px] max-w-[75vw] rounded-[30px] phone-frame p-2 aspect-[9/19.2] text-left cursor-pointer transition-opacity ${
-                        selected ? 'ring-1 ring-[var(--color-accent)] opacity-100' : 'opacity-75'
-                      }`}
+                      className={`snap-center shrink-0 w-[220px] sm:w-[250px] max-w-[75vw] rounded-[30px] phone-frame p-2 aspect-[9/19.2] text-left cursor-pointer transition-opacity ${selected ? 'ring-1 ring-[var(--color-accent)] opacity-100' : 'opacity-75'
+                        }`}
                     >
                       <div className="h-full w-full overflow-hidden rounded-[22px] bg-black">
                         <ScreenMockupBody screen={screen} />

@@ -14,7 +14,7 @@ export const SupportSection: React.FC = () => {
         itemType="https://schema.org/Person"
         className="mx-auto max-w-6xl px-4 sm:px-6"
       >
-        <div className="surface-card rounded-2xl p-5 sm:p-6 lg:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-8 text-left">
+        <div className="surface-card rounded-2xl p-5 sm:p-6 lg:p-8 flex flex-col lg:flex-row lg:items-stretch justify-between gap-6 sm:gap-8 text-left">
           <div className="space-y-3 max-w-xl min-w-0">
             <h2
               id="support-heading"
@@ -77,7 +77,7 @@ export const SupportSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="shrink-0">
+          <div className="shrink-0 flex items-center lg:self-stretch lg:justify-end">
             <a
               href={siteConfig.links.buyMeAChaiUrl}
               target="_blank"

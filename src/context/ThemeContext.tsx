@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 export type Theme = 'dark' | 'light';
 
@@ -13,16 +13,15 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const THEME_STORAGE_KEY = 'thursday-theme';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const hasExplicitChoiceRef = useRef(false);
+
   const [theme, setThemeState] = useState<Theme>(() => {
-    // 1. Check local storage
+    // Dark theme is 1st priority by default; only honor an explicit saved user preference
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem(THEME_STORAGE_KEY);
       if (stored === 'light' || stored === 'dark') {
+        hasExplicitChoiceRef.current = true;
         return stored;
-      }
-      // 2. Check system preference
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-        return 'light';
       }
     }
     return 'dark';
@@ -33,12 +32,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     root.classList.remove('dark', 'light');
     root.classList.add(theme);
     root.setAttribute('data-theme', theme);
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
 
-    // Update browser theme-color meta tag
+    if (hasExplicitChoiceRef.current && typeof window !== 'undefined') {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    }
+
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', theme === 'dark' ? '#090A0E' : '#F2F4F8');
+      metaThemeColor.setAttribute('content', theme === 'dark' ? '#09090B' : '#F9F9FB');
     }
     const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
     if (metaColorScheme) {
@@ -47,10 +48,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [theme]);
 
   const setTheme = (newTheme: Theme) => {
+    hasExplicitChoiceRef.current = true;
     setThemeState(newTheme);
   };
 
   const toggleTheme = () => {
+    hasExplicitChoiceRef.current = true;
     setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
@@ -68,4 +71,3 @@ export function useTheme(): ThemeContextType {
   }
   return context;
 }
-
